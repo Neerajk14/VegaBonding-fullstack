@@ -7,7 +7,7 @@ Developed a full-stack accommodation booking platform using Node.js and Express.
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-blue)
 ![EJS](https://img.shields.io/badge/EJS-v3.1.10-yellow)
 
-**Live Demo :** [`https://vegabonding.up.railway.app/listings`]
+**Live Demo :** [`https://vegabonding.onrender.com/listings`]
 
 ---
 
