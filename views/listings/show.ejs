@@ -307,17 +307,48 @@
         checkinInput.value = formatDateForInput(tomorrow);
         checkoutInput.value = formatDateForInput(dayAfter);
         checkinInput.min = formatDateForInput(today);
-        checkoutInput.min = formatDateForInput(tomorrow);
+        checkoutInput.min = formatDateForInput(dayAfter);
+        updatePrice();
+        checkinInput.addEventListener('change',function(){
+          if(!checkinInput.value) return ;
+          const[year,month,day] =checkinInput.value.split('-').map(Number);
+          const nextDay = new Date(year,month-1,day+1);
+          const nextDayStr =formatDateForInput(nextDay);
+
+          checkoutInput.min =nextDayStr;
+          checkoutInput.value =nextDayStr;
+          updatePrice();
+        });
+
+         checkoutInput.addEventListener('change', function() {
+     if (checkinInput.value && checkoutInput.value <= checkinInput.value) {
+      const [year, month, day] = checkinInput.value.split('-').map(Number);
+      const nextDay = new Date(year, month - 1, day + 1);
+      checkoutInput.value = formatDateForInput(nextDay);
+    }
+    updatePrice();
+  });
       }
+
+      function parseLocalDate(dateStr) {
+  if (!dateStr) return null;
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
 
       function updatePrice() {
         if (!checkinInput || !checkoutInput) return;
 
-        const checkin = new Date(checkinInput.value);
-        const checkout = new Date(checkoutInput.value);
+          const checkin = parseLocalDate(checkinInput.value);
+         const checkout = parseLocalDate(checkoutInput.value);
 
-        if (checkin && checkout && checkout > checkin) {
-          const nightDiff = Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24));
+        if (!checkin || !checkout || checkout <= checkin) {
+    document.getElementById('nightCount').textContent = '0';
+    document.getElementById('totalNightsPrice').textContent = '₹0';
+    document.getElementById('totalPrice').textContent = '₹0';
+    return;
+  }
+          const nightDiff = Math.round((checkout - checkin) / (1000 * 60 * 60 * 24));
           document.getElementById('nightCount').textContent = nightDiff;
 
           const pricePerNight = <%= listing.price %>;
@@ -326,7 +357,7 @@
 
           document.getElementById('totalNightsPrice').textContent = '₹' + totalNights.toLocaleString('en-IN');
           document.getElementById('totalPrice').textContent = '₹' + totalWithFees.toLocaleString('en-IN');
-        }
+        
       }
 
       if (checkinInput && checkoutInput) {
@@ -422,6 +453,7 @@
           showNotification('Please select check-in and check-out dates', 'error');
           return;
         }
+        
 
         try {
           const response = await fetch(`/listings/<%= listing._id %>/bookings`, {
